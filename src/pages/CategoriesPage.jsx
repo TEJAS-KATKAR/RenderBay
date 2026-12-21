@@ -1,14 +1,25 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import ButtonCard from '../components/library/ButtonCard'
+import NavbarCard from '../components/library/NavbarCard'
+import SearchboxCard from '../components/library/SearchboxCard'
+import FeatureCard from '../components/library/FeatureCard'
+import ToggleCard from '../components/library/ToggleCard'
 
 const categories = [
-  { n: '01', icon: '↗', name: 'Navigation', desc: 'Menus, tabs, breadcrumbs and all the ways around.', count: '12 pieces', className: 'cat-lilac' },
-  { n: '02', icon: '✳', name: 'Actions', desc: 'Buttons, toggles and little moments of interaction.', count: '18 pieces', className: 'cat-peach' },
-  { n: '03', icon: '⌕', name: 'Inputs', desc: 'Search, forms and fields ready for your next idea.', count: '09 pieces', className: 'cat-blue' },
-  { n: '04', icon: '▤', name: 'Content', desc: 'Cards, lists and lovely ways to show what matters.', count: '15 pieces', className: 'cat-yellow' },
-  { n: '05', icon: '◷', name: 'Feedback', desc: 'Toasts, alerts and useful little status updates.', count: '08 pieces', className: 'cat-green' },
-  { n: '06', icon: '✦', name: 'Overlays', desc: 'Dialogs, drawers and layers with a little magic.', count: '11 pieces', className: 'cat-pink' },
+  { name: 'Button', component: ButtonCard },
+  { name: 'Navbar', component: NavbarCard },
+  { name: 'Search', component: SearchboxCard },
+  { name: 'Card', component: FeatureCard },
+  { name: 'Toggle', component: ToggleCard },
 ]
 
 export default function CategoriesPage() {
-  return <div className="inner-page"><div className="page-eyebrow">THE COLLECTION / 06 CATEGORIES</div><div className="page-title-row"><div><h1>Find your <em>kind of thing.</em></h1><p className="page-intro">Every good interface starts somewhere. Pick a corner to explore.</p></div><span className="page-ornament">✳</span></div><div className="category-grid">{categories.map((item) => <Link className={`category-card ${item.className}`} to="/components" key={item.n}><span className="category-number">{item.n} / CATEGORY</span><span className="category-icon">{item.icon}</span><h2>{item.name}</h2><p>{item.desc}</p><div className="category-bottom"><span>{item.count}</span><span className="category-arrow">↗</span></div></Link>)}</div></div>
+  const [selected, setSelected] = useState('All')
+  const visible = selected === 'All' ? categories : categories.filter(({ name }) => name === selected)
+
+  return <section className="inner-page category-page">
+    <div className="category-header"><div className="page-eyebrow">COMPONENT LIBRARY</div><h1>Browse <em>components</em></h1></div>
+    <div className="category-filters" role="group" aria-label="Filter components">{['All', ...categories.map(({ name }) => name)].map((name) => <button key={name} type="button" className={`filter-chip${selected === name ? ' selected' : ''}`} aria-pressed={selected === name} onClick={() => setSelected(name)}>{name}</button>)}</div>
+    <div className="filtered-grid">{visible.map(({ name, component: Card }) => <Card key={name} />)}</div>
+  </section>
 }
